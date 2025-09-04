@@ -1,0 +1,53 @@
+<article>
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left" viewBox="0 0 16 16">
+        <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"></path>
+    </svg>
+    <a href="<?=PUBLIC_URL?>/forum">Fórum</a>
+    <section id="forum">
+        <table class="table table-dark table-striped" style="margin-top: 20px;">
+            <thead>
+                <tr>
+                    <th>Téma</th>
+                    <th>Autor</th>
+                    <th>Poslední příspěvek</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php
+                    foreach ($topics as $i => $topic): 
+                        $lastpost = $topic["lastPost"];
+                        $topic = $topic["topic"];
+                    ?>
+                            <tr>
+                                <td>
+                                    <?php
+                                        if($topic->getIsPinned()) echo '<i class="fas fa-info-circle"></i>';
+                                        else if($topic->getLockedByUser()) echo '<i class="fas fa-lock"></i>';
+                                        else echo '<i class="fas fa-lock-open"></i>';
+                                    ?>
+                                    <a href="<?=PUBLIC_URL?>/forum/topic/<?=$topic->getId()?>">
+                                        <?=$topic->getTitle()?>
+                                    </a>
+                                </td>
+                                <td>
+                                    <img src="<?=$topic->getAuthor()->getAvatar()?>" class="avatar" alt="Avatar" /> 
+                                    <a href="<?=PUBLIC_URL?>/stats/<?=$topic->getAuthor()->getSteamId()?>"><?=$topic->getAuthor()->getUsername()?></a>
+                                </td>
+                                <td>
+                                    <img src="<?=$lastpost ? $lastpost->getAuthor()->getAvatar() : $topic->getAuthor()->getAvatar()?>" class="avatar" alt="Avatar" />
+                                    <a href="<?=PUBLIC_URL?>/stats/<?=$lastpost ? $lastpost->getAuthor()->getSteamId() : $topic->getAuthor()->getSteamId()?>">
+                                        <?=$lastpost ? $lastpost->getAuthor()->getUsername() : $topic->getAuthor()->getUsername() ?>
+                                    </a><br/>
+                                    
+                                    <?=$lastpost ? $lastpost->getDate()->format("d.m.Y H:i") : $topic->getDate()->format("d.m.Y H:i")?>
+                                </td>
+                            </tr>
+                        <?php
+                    endforeach
+                ?>
+            </tbody>
+        </table>
+    </section>
+    <a href="<?=PUBLIC_URL?>/forum/sekce/add/<?=$section?>"><button class="btn btn-secondary">+ Přidat téma</button></a>
+    <?=render_pagination($page, $pages, PUBLIC_URL . "/forum/sekce/" . $section)?>
+</article>

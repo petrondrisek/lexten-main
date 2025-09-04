@@ -1,0 +1,23 @@
+<article>
+    <?php require('view/components/error.phtml');?>
+    <form method="post" enctype="multipart/form-data">
+        <input type="text" name="title" class="form-control" placeholder="Titulek*" value="<?=$article->getTitle()?>"/>
+        <br/>
+        <label for="fotka">Obrázek novinky</label>
+        <br/>
+        <img src="<?=$article->getImage() ?? PUBLIC_URL . '/asset/images/background.jpg'?>" style="max-height:300px;max-width: 100%;" alt="obrazek novinky" />
+        <input type="file" name="image" id="fotka" accept="image/jpeg, image/png, image/svg" />
+        <br/>
+        <label for="sub">Krátký popis</label>
+        <textarea id="sub" name="description">
+            <?=$article->getDescription() ?? ''?>
+        </textarea>
+        
+        <label for="content">Obsah článku*</label>
+        <textarea id="content" name="content" style="height:500px" placeholder="test">
+            <?=$article->getContent()?>
+        </textarea>
+        
+        <input type="submit" name="edit" class="btn btn-primary form-control" value="Upravit novinku"/>
+    </form>
+</article>

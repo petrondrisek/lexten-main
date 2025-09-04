@@ -1,0 +1,85 @@
+<article>
+    <section id="hq">
+        <h1 class="m-center">HQ</h1>
+        <div class="boxes d-flex justify-d-start-m-center flex-wrap">
+        <?php
+            foreach($hq as $user){
+                ?>
+                    <div class="box ml-3 mt-3">
+                        <div class="avatar">
+                            <img src="<?=$user->getAvatarFull()?>" alt="Avatar" />
+                        </div>
+                        <a href="<?=PUBLIC_URL?>/stats/<?=$user->getSteamId()?>">
+                            <h1>
+                                <?=$user->getUsername()?>
+                            </h1>
+                        </a>
+                        <h3>
+                            <?=$user->getDiscordTag() ?? ""?>
+                        </h3>
+                        <p>
+                            Administrátor
+                        </p>
+                    </div>
+                <?php
+            }
+        ?>
+        </div>
+    </section>
+
+    <section id="mods">
+        <h1 class="m-center">Moderátoři</h1>
+        <div class="boxes d-flex justify-d-start-m-center flex-wrap">
+        <?php
+            foreach($moderators as $user){
+                ?>
+                    <div class="box ml-3 mt-3">
+                        <div class="avatar">
+                            <img src="<?=$user->getAvatarFull()?>" alt="Avatar" />
+                        </div>
+                        <a href="<?=PUBLIC_URL?>/stats/<?=$user->getSteamId()?>">
+                            <h1>
+                                <?=$user->getUsername()?>
+                            </h1>
+                        </a>
+                        <h3>
+                            <?=$user->getDiscordTag() ?? ""?>
+                        </h3>
+                        <p>
+                            Moderátor
+                        </p>
+                    </div>
+                <?php
+            }
+        ?>
+        </div>
+    </section>
+
+    <section id="helpers">
+        <h1 class="m-center">Helpeři</h1>
+        <div class="boxes d-flex justify-d-start-m-center flex-wrap">
+        <?php
+            foreach($helpers as $user){
+                ?>
+                    <div class="box ml-3 mt-3">
+                        <div class="avatar">
+                            <img src="<?=$user->getAvatarFull()?>" alt="Avatar" />
+                        </div>
+                        <a href="<?=PUBLIC_URL?>/stats/<?=$user->getSteamId()?>">
+                            <h1>
+                                <?=$user->getUsername()?>
+                            </h1>
+                        </a>
+                        <h3>
+                            <?=$user->getDiscordTag() ?? ""?>
+                        </h3>
+                        <p>
+                            Helper
+                        </p>
+                    </div>
+                <?php
+            }
+        ?>
+        </div>
+    </section>
+</article>

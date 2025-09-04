@@ -1,0 +1,51 @@
+<article>
+    <section class="header d-flex justify-content-between mb-3 align-items-center">
+        <h1>Chatlog</h1>
+        <button id="time_modal_open" class="btn btn-secondary">Legenda</button>
+    </section>
+
+    <section id="time_modal" class="time-modal chat">
+            <div class="time-modal--content">
+                <span class="close">&times;</span>
+                <p>Seznam vyskytů barev a jejich význam</p>
+                <table class="table text-white">
+                    <tbody>
+                        <tr class="chat--all"><td>Chat pro všechny</td></tr>
+                        <tr class="chat--ct"><td>Chat pro team CT</td></tr>
+                        <tr class="chat--t"><td>Chat pro team T</td></tr>
+                        <tr class="chat--spec"><td>Chat pro team Spectate</td></tr>
+                        <tr class="chat"><td><img src="<?=PUBLIC_URL?>/asset/images/stats/death.png" width="20px" class="mr-2" /> Chat mrtvých</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+
+    <section id="chat" class="chat">
+        <table class="table text-white">
+            <tbody>
+        <?php
+            foreach($messages as $message){
+                ?>
+                    <tr class="chat--<?=( $message->getTeamChat() ? ($message->getTeam() === 2 ? 'ct' : ($message->getTeam() === 3 ? 't' : 'spec')) : 'all' )?>">
+                        <td><?=date("d.m.Y H:i", strtotime($message->getTime()))?></td>
+                        <td>
+                            <img src="<?=$message->getUser() ? $message->getUser()->getAvatar() : PUBLIC_URL.'/asset/images/stats/kill.png'?>" class="avatar" alt="Avatar"/> 
+                            <?=$message->getUser() ? $message->getUser()->getUsername() : "Neregistrovaný"?>
+                        </td>
+                        <td>
+                            <?=$message->getDead() ? '<img src="'.PUBLIC_URL.'/asset/images/stats/death.png" width="20px" class="mr-2" />' : ''?>
+                            <?=htmlspecialchars($message->getMessage())?>
+                        </td>
+                        <td><?=$message->getMap()?></td>
+                    </tr>
+
+                <?php
+            }
+        ?>
+            </tbody>
+        </table>
+    </section>
+
+    <?= render_pagination($page, $pages, PUBLIC_URL . "/chatlog") ?>
+</article>

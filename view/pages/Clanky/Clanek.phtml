@@ -1,0 +1,39 @@
+<article>
+    <?php if (LOGGED_USER && in_array(LOGGED_USER->getGroup(), [1])):?>
+    <section class="admin-panel d-flex flex-wrap justify-content-end mb-3">
+        <form action="#" method="POST">
+            <button name="action" value="publish" class="btn btn-<?=$article->getPublished() ? "warning" : "success"?> ml-2">
+                <?=$article->getPublished() ? "Zrušit publikování" : "Publikovat"?>
+            </button>
+        </form>
+        
+        <a href="<?=PUBLIC_URL?>/clanek/edit/<?=$article->getSlug()?>" class="btn btn-secondary ml-2">Upravit</a>
+        
+        <form action="#" method="POST">
+            <button name="action" value="delete" class="btn btn-danger ml-2">
+                Smazat
+            </button>
+        </form>
+    </section>
+    <?php
+        endif;
+    ?>
+    
+    <section class="title">
+        <div class="title__head">
+            <h1><?=$article->getTitle()?></h1>
+            <h3><?=$article->getDescription()?></h3>
+        </div>
+        <img 
+            src="<?=$article->getImage() ?? PUBLIC_URL.'/asset/images/background.jpg'?>" 
+            onerror="this.src='<?=PUBLIC_URL.'/asset/images/background.jpg'?>'" 
+            alt="Obrázek novinky" 
+        />
+    </section>
+
+    <section class="post">
+        <?=render_shortcodes($article->getContent())?>
+
+        <blockquote>Zobrazeno <?=$article->getViews()?>x</blockquote>
+    </section>
+</article>

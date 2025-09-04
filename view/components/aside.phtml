@@ -1,0 +1,47 @@
+<aside>
+    <h3>Naposledy aktivní</h3>
+	<table class="table table-dark table-striped">
+		<tbody>
+			<?php foreach($users as $user): ?>
+				<tr>
+					<td class="lastcomment">
+						<img src="<?=$user->getAvatarMedium()?>" alt="Avatar"/>
+						<a href="<?=PUBLIC_URL?>/stats/<?=$user->getSteamId()?>">
+							<?=$user->getUsername()?>
+						</a>
+					</td>
+					<td>
+						<?php
+							$lastonline = time() - $user->getLastjoin()->getTimestamp();
+							echo ($lastonline < 3600 ? round($lastonline/60, 0)."min": round($lastonline/60/60, 1).'h');
+						?>
+					</td>
+				</tr>
+			<?php endforeach; ?>
+		</tbody>
+	</table>
+
+	<h3>Poslední příspěvky</h3>
+	<table class="table table-dark table-striped">
+		<tbody>
+			<?php foreach($posts as $post):
+				$post = $post["post"];
+				?>
+				<tr>
+					<td>
+						<a href="<?=PUBLIC_URL?>/forum/topic/<?=$post->getCommentOfPost() ? $post->getCommentOfPost()->getId() : $post->getId()?>">
+							<?=$post->getTitle()?>
+						</a>
+					</td>
+					<td class="lastcomment">
+						<img src="<?=$post->getAuthor()->getAvatarMedium()?>" width="30px" class="avatar" alt="Avatar"/>
+						<a href="<?=PUBLIC_URL?>/stats/<?=$post->getAuthor()->getSteamId()?>" title="<?=$post->getAuthor()->getUsername()?>" style="max-width:55px;max-height:30px">
+							<?=$post->getAuthor()->getUsername()?> 
+						</a>
+						~ <?=round((time() - $post->getDate()->getTimestamp())/60/60, 1)?>h
+					</td>
+				</tr>
+			<?php endforeach; ?>
+		</tbody>
+	</table>
+</aside>

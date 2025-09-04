@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= $controller->info()["name"] ?> &bull; <?= $controller->info()["title"] ?></title>
+    <meta name="description" content="<?=$controller->info()["desc"]?>">
+
+    <link rel="stylesheet" type="text/css" href="<?=PUBLIC_URL?>/asset/css/style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jquery-modal/0.9.1/jquery.modal.min.css" />
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+	<script src="https://cdn.tiny.cloud/1/nybizmdm78qzz7hk11j9a99p1tepqrgur1x4kggmzs7aooth/tinymce/5/tinymce.min.js" referrerpolicy="origin" type="text/javascript"></script>
+    <script type="text/javascript">
+	tinymce.init({
+      selector : "textarea:not(.no-tinymce)",
+	  relative_urls : false,
+      skin: "oxide-dark",
+      content_css: "dark",
+	  remove_script_host : true,
+	  language_url: 'https://cdn.jsdelivr.net/npm/tinymce-lang/langs/cs.js',
+	  language: 'cs',
+	  menubar: '',
+	  automatic_uploads: true,
+	  images_upload_url: '<?=PUBLIC_URL?>/upload.php',
+	  contextmenu: false,
+	  toolbar: 'formatselect | bold italic strikethrough forecolor backcolor | alignleft aligncenter alignright alignjustify  | numlist bullist outdent indent  | removeformat | link image media youtube | code',
+      plugins: 'advlist autolink lists link image media charmap print preview hr anchor pagebreak paste code',
+	  paste_as_text: true,
+      toolbar_mode: 'floating'
+    });
+	</script>
+
+    <?php $controller->renderStyles(); ?>
+</head>
+<body data-public-url="<?=PUBLIC_URL?>">
+    <?php
+        $header = require('view/layout/header.phtml');
+    ?>
+
+    <div class="container <?=$controller->asidePanel ? "aside-content d-flex justify-content-around" : ""?>">
+        <main class="main <?=$controller->asidePanel ? "halfpage" : ""?>">
+            <?=$controller->render();?>
+        </main>
+
+        <?php
+        // Aside
+        if($controller->asidePanel)
+            echo $containerDI->get("Lexten\Controller\AsideController")->render();
+        ?>
+    </div>
+
+    <?php
+        $footer = require('view/layout/footer.phtml');
+    ?>
+
+    <?php $controller->renderScripts(); ?>
+    <script src="<?=PUBLIC_URL?>/asset/js/main.js"></script>
+</body>
+</html>

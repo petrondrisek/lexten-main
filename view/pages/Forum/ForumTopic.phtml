@@ -1,0 +1,143 @@
+<article>
+    <?php require('view/components/error.phtml'); ?>
+
+    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left" viewBox="0 0 16 16">
+        <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"></path>
+    </svg>
+
+    <a href="<?=PUBLIC_URL?>/forum/sekce/<?=$posts[0]["post"]->getSection()->getId()?>">
+        <?=$posts[0]["post"]->getSection()->getLabel()?>
+    </a>
+    
+    <h3 class="forum-title text-center <?=$posts[0]["post"]->getLockedByUser() ? 'locked' : 'unlocked';?>">
+        <?=$topicTitle?>
+    </h3>
+<?php        
+    $licon = [
+        'fas fa-lock', 
+        'fas fa-unlock', 
+        'Zamknout téma', 
+        'Odemknout téma (' . ($posts[0]["post"]->getLockedByUser() ? $posts[0]["post"]->getLockedByUser()->getUsername() : '') . ')'
+    ];
+?>
+
+    <?php foreach($posts as $i => $post):
+            $userReaction = $post["userReaction"];
+            $userPostsCount = $post["userPostsCount"];
+            $post = $post["post"];
+        ?>
+        <?php if($page > 1 && $i == 0) continue; ?>
+        <section id="post_<?=$post->getId()?>" class="post">
+            <div class="post__author" style="--post-color: <?=in_array($post->getAuthor()->getGroup(), $post->getSection()->getIsAllowedToModerate()) ? "#11b465ff" : "#404040"?>">
+                <img src="<?=$post->getAuthor()->getAvatar()?>" alt="avatar" class="avatar"/>
+
+                <div class="dropdown">
+                    <a href="#" id="profile_<?=$post->getId()?>" role="button" class="dropdown-toggle" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <?= $post->getAuthor()->getUsername() ?> 
+                        <?=in_array($post->getAuthor()->getGroup(), $post->getSection()->getIsAllowedToModerate()) ? "(Moderátor)" : ""?>
+                    </a>
+                    <div aria-labelledby="profile_<?=$post->getId()?>" class="dropdown-menu">
+                        <ul>
+                            <li><strong>Příspěvků:</strong> <?=$userPostsCount?></li>
+                            <li><strong>Registrace:</strong> <?=$post->getAuthor()->getFirstjoin()->format("d.m.Y H:i")?></li>
+                            <li><strong>Online</strong>: <?=$post->getAuthor()->getLastjoin()->format("d.m.Y H:i")?></li>
+                            <li><strong>Discord</strong>: <?=$post->getAuthor()->getDiscordTag() ?? 'Nevyplněn'?>
+                        </ul>
+
+                        <div class="dropdown-divider"></div>
+                        <a href="<?=PUBLIC_URL?>/stats/<?=$post->getAuthor()->getSteamId()?>" class="btn btn-primary mx-auto">
+                            Zobrazit profil
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <p class="post-date">
+                <?=$post->getDate()->format("d.m.Y H:i")?>
+                <?=$post->getEditedByUser() ? ', <span data-toggle="tooltip" data-placement="bottom" title="' . $post->getUpdatedAt()->format("d.m.Y H:i") . '">Upraveno (' . $post->getEditedByUser()->getUsername() . ')</span>' : ''?>
+            </p>
+            <div class="post__content">
+                <?php
+                    if(
+                        LOGGED_USER && 
+                        in_array(LOGGED_USER->getGroup(), $post->getSection()->getIsAllowedToModerate())
+                    ):
+                ?>
+                    <form class="admin" method="POST">
+                        <input type="hidden" name="id" value="<?=$post->getId()?>">
+                        
+                        <?php if(!$posts[0]["post"]->getLockedByUser()):?>
+                        <button name="edit" value="<?=$post->getId()?>">
+                            <i class="fas fa-edit" aria-hidden="true" attr-title="Upravit příspěvek"></i>
+                        </button>
+                        <?php endif; ?>
+                        
+                        <button name="action" value="postDelete">
+                            <i class="fas fa-trash-alt" aria-hidden="true"></i>
+                        </button>
+                        
+                        <?php if(!$post->getCommentOfPost()):?>
+                            <button name="action" value="postLock">
+                                <?=$post->getLockedByUser() ? "<i class=\"fas fa-unlock\" attr-title=\"'Odemknout téma (" . $post->getLockedByUser()->getUsername() . ")\"></i>" : ""?>
+                                <?=!$post->getLockedByUser() ? "<i class=\"fas fa-lock\" attr-title=\"'Zamknout téma\"></i>" : ""?>
+                            </button>
+                        <?php endif;?>
+                    </form>
+                <?php
+                    endif;
+                ?>
+
+                <div style="margin-top: 48px" class="content"><?=$post->getContent()?></div>
+
+                <div class="reactions">
+                    <?php 
+                        for($k = 0; $k < count($reactionIcons); $k++):
+                            $class = ($userReaction && $userReaction->getReactionId() === $k) ? 'selected' : '';
+                            $count = 0;
+                            $reactions = [];
+                            foreach($post->getReactions() as $reaction) {
+                                if($reaction->getReactionId() === $k) {
+                                    $count++;
+                                    $reactions[] = $reaction->getUser();
+                                }
+                            }
+                    ?>
+                            <span class="reaction-on <?=$class?>" data-post-id="<?=$post->getId()?>" data-reaction-id="<?=$k?>" data-logged-id="<?=LOGGED_USER ? LOGGED_USER->getId() : null?>" count="<?=$count?>">
+                                <i class="<?=$reactionIcons[$k]?>"></i>
+                                <?php
+                                        echo '<ul class="title">';
+                                        
+                                        foreach($reactions as $reaction) {
+                                            echo '<li data-post-id="' . $post->getId() . '"  data-user-id="' . $reaction->getId() . '" class="user-reaction"><img src="' . $reaction->getAvatar() . '" alt="Avatar" /><span class="username">' . $reaction->getUsername() . '</span></li>';
+                                        }
+                                        
+                                        echo '</ul>';
+                                ?>
+                            </span>
+                            <?php
+                        endfor;
+                    ?>
+                </div>
+            </div>
+        </section>
+    <?php
+        endforeach;
+    ?>
+
+    <?=render_pagination($page, $pages, PUBLIC_URL . "/forum/topic/" . $topic)?>
+
+    <?php if(!$posts[0]["post"]->getLockedByUser()): ?>
+        <section id="add">
+            <form action="#" method="POST" style="margin-top: 30px;">
+                <input id="formTopicId" type="hidden" name="id" value="<?=$topic?>" />
+                <input id="formTopicParentOf" type="hidden" name="parentOf" value="<?=$topic?>" />
+
+                <textarea class="form-control" id="tinymce" name="content" style="width:100%;height:500px;" placeholder="Obsah komentáře" >
+                </textarea>
+
+                <button id="formTopicSend" name="action" value="postAdd" class="btn btn-primary">Přidat komentář</button>
+            </form>
+            <button class="btn btn-danger d-none" id="formTopicStopEditing">Zrušit editaci</button>
+        </section>
+    <?php endif; ?>
+</article>

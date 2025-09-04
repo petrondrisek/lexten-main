@@ -1,0 +1,13 @@
+<article>
+    <?php require('view/components/error.phtml'); ?>
+
+    <form action="" method="POST">
+        <input type="hidden" name="section" value="<?=$section?>"/>
+        <input type="text" class="form-control" name="title" placeholder="Nadpis tématu" />
+        
+        <textarea style="min-height: 500px;" name="content">
+            
+        </textarea>
+        <button class="btn btn-primary" name="action" value="sekceAdd">Přidat téma</button>
+    </form>
+</article>

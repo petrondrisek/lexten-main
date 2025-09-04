@@ -1,0 +1,38 @@
+<article>
+<?php
+    foreach($section as $title => $subsection): ?>
+        <table class="table table-striped table-dark">
+            <thead>
+                <tr>
+                    <th><?=$title?></th>
+                    <th>Poslední komentář</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach($subsection as $sub):
+                    $item = $sub["section"];
+                    $lastpost = $sub["lastPost"];
+                ?>
+                    <tr>
+                        <td>
+                            <?=$item->getIconType() === "icon" ? "<i class=\"{$item->getIcon()}\"></i>" : "" ?>
+                            <?=$item->getIconType() === "image" ? "<img src=\"{PUBLIC_URL}/asset/images/{$item->getIcon()}\" width=\"30px\" alt=\"Sekce obrázek\"/>" : "" ?>
+                            <a href="<?=PUBLIC_URL?>/forum/sekce/<?=$item->getId()?>"><?=$item->getLabel()?></a>
+                        </td>
+                        <td>
+                            <?php if($lastpost): ?>
+                                <img src="<?=$lastpost->getAuthor()->getAvatar()?>" class="avatar" alt="Avatar" />
+                                <a href="<?=PUBLIC_URL?>/stats/<?=$lastpost->getAuthor()->getSteamId()?>">
+                                    <?=$lastpost->getAuthor()->getUsername()?>
+                                </a><br/>
+                                <?=$lastpost->getDate()->format("d.m.Y H:i")?>
+                            <?php endif;?>
+                            <?=!$lastpost ? "Žádné příspěvky" : "" ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    <?php endforeach;
+?>
+</article>

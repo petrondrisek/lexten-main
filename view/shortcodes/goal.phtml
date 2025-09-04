@@ -1,0 +1,22 @@
+<h3 class="mt-5 text-center"><?=$title ?? "Cil"?></h3>
+
+<p class="text-center"><?=$desc ?? ""?></p>
+
+<div class="my-auto goal-content">
+    <div class="goal-bar">
+        <strong id="actual"><?=$actual ?? 0?></strong>
+    </div>
+
+    <div class="space">
+        <div class="panel-space">
+            <div class="goal" style="width: '<?=round(($actual ?? 0) / ($max ?? 0), 1)?>%;">
+                <div class="panel">
+                </div>
+            </div>
+        </div>
+        <div class="counter-space"><p><?=round(($actual ?? 0) / ($max ?? 0)*100, 1)?>%</p></div>
+    </div>
+    <div class="goal-bar">
+        <strong id="max"><?=$max ?? 0?></strong>
+    </div>
+</div>

@@ -1,0 +1,266 @@
+<?php
+$steam_status = array(0=>"avatar--offline", 1=>"avatar--online",2=>"avatar--online",3=>"avatar--online",4=>"avatar--online",5=>"avatar--online");
+$steam_status_ch = array(0=>"Offline", 1=>"Online",2=>"Away",3=>"Busy",4=>"Snooze",5=>"Looking to trade", 6=>"Looking to game");
+$groups = [0 => "Hráč", 1 => "HQ", 2 => "Moderátor", 3 => "Helper"];
+?>
+
+<article>
+    <section class="stats-header" style="--background: url('<?=PUBLIC_URL?>/asset/images/maps/default.jpg')">
+        <img src="<?=$user->getAvatarFull()?>" class="avatar <?=isset($steam["gameextrainfo"]) ? "avatar--ingame" : $steam_status[$steam["personastate"]]?>" data-toggle="tooltip" data-placement="bottom" title="<?=$steam["gameextrainfo"] ?? $steam_status_ch[$steam["personastate"]]?>" alt="Avatar uživatele" />
+        
+        <h1><?=$steam["personaname"]?></h1>
+        <p class="group"><?=$groups[$user->getGroup()]?></p>
+        
+        <a href="https://discordapp.com/users/<?=$user->getDiscordId()?>" class="icon icon--discord">
+            <i class="fab fa-discord"></i>
+        </a>
+        
+        <a href="https://steamcommunity.com/profiles/<?=$user->getSteamId()?>" class="icon icon--steam">
+            <i class="fab fa-steam"></i>
+        </a>
+    
+        <input type="text" id="search" name="name" autocomplete="off" class="form-control .stats-header--search-box" placeholder="Vyhledat hráče ..." />
+        <ul id="result">
+            
+        </ul>
+    </section>
+
+    <section id="info" class="stats-content">
+            <marquee scrollamount="10">
+                <ul>
+                    <li>První připojení: <?=$user->getSmUser() ? $user->getSmUser()->getFirstJoin()->format("d.m.Y H:i") : "Nikdy"?></li>
+                    <li>Poslední připojení: <?=$user->getSmPlaytime() ? $user->getSmPlaytime()->getLastAccountUse()->format("d.m.Y H:i") : "Nikdy"?></li>
+                    <li>Registrace na webu: <?=$user->getFirstjoin()->format("d.m.Y H:i")?></li>
+                    <li>Naposledy na webu: <?=$user->getLastjoin()->format("d.m.Y H:i")?></li>
+                    <li>VIP: <?=($user->getSmUser() && $user->getSmUser()->getVip() !== 0) ? $user->getSmUser()->getVip()->format("d.m.Y H:i") : "Neaktivní"?></li>
+                </ul>
+            </marquee>
+    </section>
+
+    <section id="time" class="stats-content">
+        <div class="half">
+            <img src="<?=PUBLIC_URL?>/asset/images/ct_logo.png" alt="CT">
+            <h3>
+                Nahráno za CT
+            </h3>
+            <h2>
+                <?=round(($user->getSmPlaytime() ? $user->getSmPlaytime()->getCt() : 0)/60/60,1)?>h 
+                (<?=round(($user->getSmPlaytime() 
+                        ? ($user->getSmPlaytime()->getCt()/($user->getSmPlaytime()->getCt() + $user->getSmPlaytime()->getT() + $user->getSmPlaytime()->getSpec())) 
+                        : 0 
+                        )*100, 1)?>%)
+            </h2>
+        </div>
+        <div class="half half--right">
+            <img src="<?=PUBLIC_URL?>/asset/images/t_logo.png" alt="T">
+            <h3>
+                Nahráno za T
+            </h3>
+            <h2>
+                <?=round(($user->getSmPlaytime() ? $user->getSmPlaytime()->getT() : 0)/60/60,1)?>h 
+                (<?=round(($user->getSmPlaytime() 
+                        ? ($user->getSmPlaytime()->getT()/($user->getSmPlaytime()->getCt() + $user->getSmPlaytime()->getT() + $user->getSmPlaytime()->getSpec())) 
+                        : 0 
+                        )*100, 1)?>%)
+            </h2>
+        </div>
+
+        <div class="absolute-center">
+            <h3>
+                V nečinnosti
+            </h3>
+            <h2>
+                <?=round(($user->getSmPlaytime() ? $user->getSmPlaytime()->getSpec() : 0)/60/60,1)?>h 
+                (<?=round(($user->getSmPlaytime() 
+                        ? ($user->getSmPlaytime()->getSpec()/($user->getSmPlaytime()->getCt() + $user->getSmPlaytime()->getT() + $user->getSmPlaytime()->getSpec())) 
+                        : 0 
+                        )*100, 1)?>%)
+            </h2>
+        </div>
+    
+        <button id="time_modal_open" class="btn btn-secondary w-50 pt-2 pb-2">Zobrazit více informace o nahraném čase</button><button id="session_modal_open" class="btn btn-dark w-50 pt-2 pb-2">Zobrazit informace o posledních připojení</button>
+
+        </section>
+
+        <section id="session_modal" class="time-modal">
+            <div class="time-modal--content">
+                <span class="close">&times;</span>
+		<div class="modal-width">
+                <table class="table table-dark table-stripped">
+                    <thead>
+                        <tr>
+                            <th>Připojení</th>
+                            <th>Odpojení</th>
+                            <th>Nahraný čas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach($sessions as $session): ?>
+                            <tr>
+                                <td><?=$session->getStart()->format("d.m.Y H:i")?></td>
+                                <td><?=$session->getEnd()->format("d.m.Y H:i")?></td>
+                                <td><?=round($session->getPlaytime()/60/60, 1)?>h</td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+		</div>
+            </div>
+        </section>
+
+        <section id="time_modal" class="time-modal">
+            <div class="time-modal--content">
+                <span class="close">&times;</span>
+
+                <?php if(!$user->getSmPlaytime()) echo '<p>Hráč dosud nenavštívil server.</p>'; ?>
+                <?php if($user->getSmPlaytime()): ?>
+                <div class="row">
+                    <div class="col-md-4 mt-5">
+                        <h3>Naživu</h3>
+                        <h2 class="blue"><?=round($user->getSmPlaytime()->getAlive()/60/60,1)?>h</h2>
+                    </div>
+                    <div class="col-md-4 mt-5">
+                        <h3>Mrtvý</h3>
+                        <h2 class="blue"><?=round($user->getSmPlaytime()->getDeath()/60/60,1)?>h</h2>
+                    </div>
+                    <div class="col-md-4 mt-5">
+                        <h3>Warmup</h3>
+                        <h2 class="blue"><?=round($user->getSmPlaytime()->getWarmup()/60/60,1)?>h</h2>
+                    </div>
+                    <div class="col-md-4 mt-5">
+                        <h3>Clantag</h3>
+                        <h2 class="blue"><?=round($user->getSmPlaytime()->getClantag()/60/60,1)?>h</h2>
+                    </div>
+                    <div class="col-md-4 mt-5">
+                        <h3>Rebel</h3>
+                        <h2 class="blue"><?=round($user->getSmPlaytime()->getRebel()/60/60,1)?>h</h2>
+                    </div>
+                    <div class="col-md-4 mt-5">
+                        <h3>Freeday</h3>
+                        <h2 class="blue"><?=round($user->getSmPlaytime()->getFreeday()/60/60,1)?>h</h2>
+                    </div>
+
+                    <div class="col-md-5 mt-4">
+                    <h3 class="mt-4">Používané nicky:</h3>
+                    <p class="blue">
+                        <?=$user->getSmUser()->getKnownAs()?>
+                    </p>
+                    </div>
+                </div>
+                <?php endif; ?>
+            </div>
+        </section>
+
+        <?php if($user->getSmUser()): ?>
+        <section id="stats" class="stats-content">
+            <div class="half">
+                <h1>Statistiky <span class="blue">CT</span></h1>
+                <ul>
+                    <li>
+                        <img src="<?=PUBLIC_URL?>/asset/images/stats/kill.png" alt="Kill">
+                        <span class="blue bold"><?=$user->getSmUser()->getCtKills()?></span>
+                        <span class="darkgray">&nbsp;|&nbsp;</span>
+                        Killů
+                    </li>
+                    <ul>
+                        <li>
+                            <img src="<?=PUBLIC_URL?>/asset/images/stats/hs.png" alt="Headshot">
+                            <span class="blue bold"><?=$user->getSmUser()->getCtKillsHs()?></span>
+                            <span class="darkgray">&nbsp;|&nbsp;</span>
+                            Headshot
+                        </li>
+                        <li>
+                            <img src="<?=PUBLIC_URL?>/asset/images/stats/ns.png" alt="Noscope">
+                            <span class="blue bold"><?=$user->getSmUser()->getCtKillsNs()?></span>
+                            <span class="darkgray">&nbsp;|&nbsp;</span>
+                            Noscope
+                        </li>
+                    </ul>
+                    <li>
+                        <img src="<?=PUBLIC_URL?>/asset/images/stats/death.png" alt="Death">
+                        <span class="blue bold"><?=$user->getSmUser()->getCtDeaths()?></span>
+                        <span class="darkgray">&nbsp;|&nbsp;</span>
+                        Umrtí
+                    </li>
+                    <li>
+                        <img src="<?=PUBLIC_URL?>/asset/images/stats/lg.png" alt="Last Guard">
+                        <span class="blue bold"><?=$user->getSmUser()->getLgClaims()?></span>
+                        <span class="darkgray">&nbsp;|&nbsp;</span>
+                        Last Guard
+                    </li>
+                    <li>
+                        <img src="<?=PUBLIC_URL?>/asset/images/stats/warden.png" alt="Warden">
+                        <span class="blue bold"><?=$user->getSmUser()->getWardenCount()?></span>
+                        <span class="darkgray">&nbsp;|&nbsp;</span>
+                        Warden
+                    </li>
+                </ul>
+            </div>
+
+            <div class="half">
+            <h1>Statistiky <span class="blue">T</span></h1>
+            <ul>
+                    <li>
+                        <img src="<?=PUBLIC_URL?>/asset/images/stats/kill.png" alt="Kill">
+                        <span class="blue bold"><?=$user->getSmUser()->getTKills()?></span>
+                        <span class="darkgray">&nbsp;|&nbsp;</span>
+                        Killů
+                    </li>
+                    <ul>
+                        <li>
+                            <img src="<?=PUBLIC_URL?>/asset/images/stats/hs.png" alt="Headshot">
+                            <span class="blue bold"><?=$user->getSmUser()->getTKillsHs()?></span>
+                            <span class="darkgray">&nbsp;|&nbsp;</span>
+                            Headshot
+                        </li>
+                        <li>
+                            <img src="<?=PUBLIC_URL?>/asset/images/stats/ns.png" alt="Noscope">
+                            <span class="blue bold"><?=$user->getSmUser()->getTKillsNs()?></span>
+                            <span class="darkgray">&nbsp;|&nbsp;</span>
+                            Noscope
+                        </li>
+                    </ul>
+                    <li>
+                        <img src="<?=PUBLIC_URL?>/asset/images/stats/death.png" alt="Death">
+                        <span class="blue bold"><?=$user->getSmUser()->getTDeaths()?></span>
+                        <span class="darkgray">&nbsp;|&nbsp;</span>
+                        Umrtí     
+                    </li>
+                    <li>
+                        <img src="<?=PUBLIC_URL?>/asset/images/stats/pp.png" alt="PP">
+                        <span class="blue bold"><?=$user->getSmUser()->getPpClaims()?></span>
+                        <span class="darkgray">&nbsp;|&nbsp;</span>
+                        Poslední přání
+                    </li>
+                    <li>
+                        <img src="<?=PUBLIC_URL?>/asset/images/stats/fd.png" alt="FD">
+                        <span class="blue bold"><?=$user->getSmUser()->getFdCount()?></span>
+                        <span class="darkgray">&nbsp;|&nbsp;</span>
+                        Freeday
+                    </li>
+                    <li>
+                    <img src="<?=PUBLIC_URL?>/asset/images/stats/bomb.png" alt="Bomb">
+                        <span class="blue bold"><?=$user->getSmUser()->getBombs()?></span>
+                        <span class="darkgray">&nbsp;|&nbsp;</span>
+                        Bomb  
+                    </li>
+                </ul>
+            </div>
+    </section>
+    <?php endif; ?>
+
+    <section id="web" class="stats-content">
+        <div class="third">
+            <h2><?=$reactionsCount?></h2>
+            <h3>Reakcí</h3>
+        </div>
+        <div class="third">
+            <h2><?=$postsCount?></h2>
+            <h3>Forum příspěvků</h3>
+        </div>
+        <div class="third">
+            <h2><?=$sessionsCount?></h2>
+            <h3>Přišel zahrát</h3>
+        </div>
+    </section>
+</article>

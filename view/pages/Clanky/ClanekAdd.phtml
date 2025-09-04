@@ -1,0 +1,19 @@
+<article>
+    <?php require('view/components/error.phtml');?>
+    <form method="post" enctype="multipart/form-data">
+        <input type="text" name="title" class="form-control" placeholder="Titulek*"/>
+        
+        <label for="fotka">Obrázek novinky</label>
+        <input type="file" name="image" id="fotka" accept="image/jpeg, image/png, image/svg" />
+        <br/>
+        <label for="sub">Krátký popis</label>
+        <textarea id="sub" name="description">
+        </textarea>
+        
+        <label for="content">Obsah článku*</label>
+        <textarea id="content" name="content" style="height:500px" placeholder="test">
+        </textarea>
+        
+        <input type="submit" name="article_add" class="btn btn-primary form-control" value="Přidat novinku"/>
+    </form>
+</article>

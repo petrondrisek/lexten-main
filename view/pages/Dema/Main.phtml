@@ -1,0 +1,36 @@
+<article>
+    <section class="list">
+		<?php foreach($demos as $dem): ?>
+			<div class="map" style="background: url('<?=PUBLIC_URL . "/asset/images/maps/{$dem['map']}"?>.jpg') #e0e0e0;background-size: 100% 100%;">
+				<?=$dem["live"] ? '<div class="live">ŽIVĚ</div>' : ""?>
+
+				<div class="text">
+					<?=$dem["file"]?>
+				</div>
+				
+				<div class="date">
+					<h3>
+						<?=date("d", $dem["modified"])?>
+					</h3>
+					<h4>
+						<?=date("M", $dem["modified"])?>
+					</h4>
+				</div>
+				
+				<div class="time">
+					<h5>
+						<?=date("H:i", $dem["modified"])?>
+					</h5>
+				</div>
+
+				<div class="download">
+					<a href="<?=PUBLIC_URL?>/download.php?file=<?=$dem["file"]?>" target="blank">
+						Stáhnout demo (<?=round($dem["size"]/1000000, 2).'MB'?>)
+					</a>
+				</div>
+			</div>
+		<?php
+			endforeach;
+		?>
+        </div>
+</article>
